@@ -50,6 +50,16 @@ python scripts/nanovna_antenna.py plot "$capture_dir/s11.csv" --output "$capture
 
 For an optional simulation comparison, open the [example NEC file](models/random-wire-8p9m.nec) in Xnec2c and export an impedance CSV on the same frequency grid as your sweep. Pass `--xnec-csv MODEL.csv --unun-ratio 9` to the plot command to compare an ideal 9:1 transformation with the measurement. Use the appropriate ratio for your antenna. See the [NanoVNA skill](skills/nanovna-antenna/SKILL.md) for calibration checks and model assumptions.
 
+## TinySA interference measurements
+
+Use a TinySA Ultra in receive mode to capture a reference spectrum and repeat it with a suspected interference source on. Choose the frequency range for your receiver and keep the antenna and analyzer setup fixed.
+
+```bash
+python scripts/tinysa_sweep.py 185625000 197625000 --points 241 --rbw-khz 30 --notes "Source off, baseline"
+```
+
+See the [TinySA skill](skills/tinysa-interference/SKILL.md) for transmitter selection and repeatable comparisons.
+
 ## Local records
 
 The scripts store raw replies and setup notes under `captures/`, which Git ignores. Capture records may contain instrument serial numbers, timestamps, and host details. Review any examples you choose to share. The reusable NEC input is included, while the workbench's generated model exports and comparisons are kept local.
