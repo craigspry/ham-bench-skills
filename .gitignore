@@ -1,0 +1,10 @@
+# Local measurements, instrument identifiers, and host notes
+/captures/
+/models/random-wire-8p9m-comparison.csv
+/models/random-wire-8p9m-comparison.png
+/models/random-wire-8p9m-xnec2c.csv
+
+# Python artifacts and local environments
+__pycache__/
+*.py[cod]
+/.venv/

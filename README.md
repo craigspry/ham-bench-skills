@@ -1,0 +1,57 @@
+# Electronics Lab Toolkit
+
+Python tools and Codex skills for controlling a ZOYI ZT-703S multimeter and oscilloscope, measuring antennas with a NanoVNA-H4, and comparing antenna sweeps with Xnec2c simulations.
+
+## Setup
+
+Run from the repository root on Linux. The acquisition scripts use USB CDC serial devices and discover the instrument by its USB product name. If you have multiple matching devices, pass the appropriate `--port /dev/serial/by-path/…`. Your account or agent session needs read/write access to that port.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pyserial numpy matplotlib
+```
+
+The workbench procedures were exercised on a ZOYI ZT-703S with OpenOSC 0.23.4 and a NanoVNA-H4 with firmware 1.2.44. The packaged DMM and NanoVNA acquisition scripts were checked by replaying recorded replies. Offline analysis was checked against saved captures. The packaged acquisition scripts still need a live hardware run.
+
+## ZOYI multimeter
+
+Select multimeter mode on the instrument and connect to the DMM jacks appropriate for the requested function. The `--deenergized` flag confirms the circuit is powered off and capacitors are discharged.
+
+```bash
+python scripts/zoyi_dmm.py dc-voltage --notes "Supply at the load"
+python scripts/zoyi_dmm.py resistance --deenergized --notes "Resistor removed from circuit"
+python scripts/zoyi_dmm.py capacitance --deenergized --notes "Discharged capacitor removed from circuit"
+```
+
+See the [multimeter skill](skills/zoyi-dmm/SKILL.md) for mode checks, autorange, and raw readings.
+
+## ZOYI oscilloscope
+
+Set up the probes, trigger, and channel scales on the scope. Capture prints the directory containing the raw frame and acquisition settings. Replace the example capture directory below with that path.
+
+```bash
+python scripts/zoyi_scope.py capture --notes "CH1 connected to filter output"
+capture_dir=captures/zoyi-frame-REPLACE_WITH_TIMESTAMP
+python scripts/zoyi_scope.py plot "$capture_dir/frame.raw" --output "$capture_dir/plots" --fft
+```
+
+For a two-channel capture, use `plot --channel CHAN1 CHAN2` to view both traces and the `compare` command to calculate pulse timing, gain, and phase. See the [scope skill](skills/zoyi-scope/SKILL.md) for reference-channel selection and clipping checks.
+
+## NanoVNA antenna sweep
+
+Apply a calibration for the required range before sweeping. The example recalls slot 1 and checks that the active span is 3–30 MHz. Choose the slot and range that match your calibration, or omit `--slot` to use the active setup. Replace the example capture directory with the path printed by the sweep command.
+
+```bash
+python scripts/nanovna_antenna.py sweep --slot 1 --range 3000000 30000000 --notes "Antenna and feed line under test"
+capture_dir=captures/nanovna-s11-REPLACE_WITH_TIMESTAMP
+python scripts/nanovna_antenna.py plot "$capture_dir/s11.csv" --output "$capture_dir/plots"
+```
+
+For an optional simulation comparison, open the [example NEC file](models/random-wire-8p9m.nec) in Xnec2c and export an impedance CSV on the same frequency grid as your sweep. Pass `--xnec-csv MODEL.csv --unun-ratio 9` to the plot command to compare an ideal 9:1 transformation with the measurement. Use the appropriate ratio for your antenna. See the [NanoVNA skill](skills/nanovna-antenna/SKILL.md) for calibration checks and model assumptions.
+
+## Local records
+
+The scripts store raw replies and setup notes under `captures/`, which Git ignores. Capture records may contain instrument serial numbers, timestamps, and host details. Review any examples you choose to share. The reusable NEC input is included, while the workbench's generated model exports and comparisons are kept local.
+
+In Codex, ask for an instrument operation in plain language. [AGENTS.md](AGENTS.md) points to the corresponding skill. The scripts also run directly from a terminal.

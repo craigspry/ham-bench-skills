@@ -1,0 +1,11 @@
+# Electronics lab toolkit
+
+Use the instrument scripts from the repository root and follow the relevant skill.
+
+- [ZOYI multimeter](skills/zoyi-dmm/SKILL.md) for voltage, resistance, and capacitance.
+- [ZOYI scope](skills/zoyi-scope/SKILL.md) for scope readings, capture, FFT, and two-channel comparisons.
+- [NanoVNA antenna analysis](skills/nanovna-antenna/SKILL.md) for calibration checks, S11 and SWR, and Xnec2c comparisons.
+
+Keep raw replies and setup details in the local `captures/` directory. Record the instrument and firmware, timestamp with timezone, connections, commands, and relevant calibration settings. Preserve incomplete captures with their status. Label measured values, derived calculations, and hypotheses.
+
+Use the current USB identity and port mapping. Request approval for any host access required by the session and before changing system configuration.
