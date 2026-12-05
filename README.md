@@ -50,6 +50,26 @@ python scripts/nanovna_antenna.py plot "$capture_dir/s11.csv" --output "$capture
 
 For an optional simulation comparison, open the [example NEC file](models/random-wire-8p9m.nec) in Xnec2c and export an impedance CSV on the same frequency grid as your sweep. Pass `--xnec-csv MODEL.csv --unun-ratio 9` to the plot command to compare an ideal 9:1 transformation with the measurement. Use the appropriate ratio for your antenna. See the [NanoVNA skill](skills/nanovna-antenna/SKILL.md) for calibration checks and model assumptions.
 
+## NanoVNA component and circuit impedance
+
+Calibrate at the DUT terminals with open, short, and 50 Ω standards. See the [one-port calibration skill](skills/nanovna-one-port-calibration/SKILL.md) for the interactive workflow. Capture complex S11 using the sweep command above with the fixture's calibration slot and range. Convert the resulting CSV to resistance, reactance, and frequency-specific series-equivalent L or C.
+
+```bash
+python scripts/nanovna_impedance.py "$capture_dir/s11.csv" --output "$capture_dir/impedance"
+```
+
+See the [impedance skill](skills/nanovna-impedance/SKILL.md) for measurement limits and interpretation.
+
+## NanoVNA Smith chart
+
+Plot any complex S11 sweep on a normalized impedance grid. The trace is coloured by frequency.
+
+```bash
+python scripts/nanovna_smith.py "$capture_dir/s11.csv" --output "$capture_dir/smith.png"
+```
+
+See the [Smith chart skill](skills/nanovna-smith-chart/SKILL.md) for interpretation.
+
 ## TinySA interference measurements
 
 Use a TinySA Ultra in receive mode to capture a reference spectrum and repeat it with a suspected interference source on. Choose the frequency range for your receiver and keep the antenna and analyzer setup fixed.
