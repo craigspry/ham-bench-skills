@@ -80,6 +80,10 @@ python scripts/tinysa_sweep.py 185625000 197625000 --points 241 --rbw-khz 30 --n
 
 See the [TinySA skill](skills/tinysa-interference/SKILL.md) for transmitter selection and repeatable comparisons.
 
+## RTL-SDR acquisition
+
+Install the operating system's RTL-SDR command-line utilities and use the [SDR acquisition skill](skills/sdr-acquisition/SKILL.md) to identify the receiver and check sample transport. Capture native IQ with `scripts/sdr_acquire.py` and inspect the SigMF recording with `scripts/sdr_inspect.py`. The skill includes a verified broadcast capture workflow and the test results for the RTL-SDR Blog V4.
+
 ## Local records
 
 The scripts store raw replies and setup notes under `captures/`, which Git ignores. Capture records may contain instrument serial numbers, timestamps, and host details. Review any examples you choose to share. The reusable NEC input is included, while the workbench's generated model exports and comparisons are kept local.

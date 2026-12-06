@@ -9,6 +9,7 @@ Use the instrument scripts from the repository root and follow the relevant skil
 - [NanoVNA impedance](skills/nanovna-impedance/SKILL.md) for passive components and circuits.
 - [NanoVNA Smith charts](skills/nanovna-smith-chart/SKILL.md) for plotting and interpreting complex S11 traces.
 - [TinySA interference measurements](skills/tinysa-interference/SKILL.md) for spectrum baselines and source-on/source-off comparisons.
+- [SDR acquisition](skills/sdr-acquisition/SKILL.md) for RTL-SDR commissioning, raw IQ, SigMF, and FFT verification.
 
 Keep raw replies and setup details in the local `captures/` directory. Record the instrument and firmware, timestamp with timezone, connections, commands, and relevant calibration settings. Preserve incomplete captures with their status. Label measured values, derived calculations, and hypotheses.
 
