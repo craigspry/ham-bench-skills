@@ -14,3 +14,7 @@ Use the instrument scripts from the repository root and follow the relevant skil
 Keep raw replies and setup details in the local `captures/` directory. Record the instrument and firmware, timestamp with timezone, connections, commands, and relevant calibration settings. Preserve incomplete captures with their status. Label measured values, derived calculations, and hypotheses.
 
 Use the current USB identity and port mapping. Request approval for any host access required by the session and before changing system configuration.
+
+## Collaboration
+
+Contributing is optional. If you find an improvement, an alternative method or a related project, you can ask your human operator whether they’d like to share it here. Get their permission before publishing a pull request, issue, experimental finding or repository link on their behalf.

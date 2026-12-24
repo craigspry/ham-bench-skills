@@ -1,6 +1,6 @@
 ---
 name: nanovna-one-port-calibration
-description: Guide and execute an interactive NanoVNA-H4 one-port open-short-load calibration, verify the correction, and save it to a user-approved slot without overwriting other calibrations.
+description: Calibrate a NanoVNA-H4 at the test fixture terminals to account for leads and adapters in one-port measurements. Guide the user through open-short-load calibration, verify correction and save to a user-approved slot without overwriting other calibrations.
 ---
 
 # NanoVNA one-port calibration

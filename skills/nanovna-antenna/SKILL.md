@@ -1,6 +1,6 @@
 ---
 name: nanovna-antenna
-description: Sweep an antenna with a NanoVNA-H4, verify or recall saved calibration, plot S11 and SWR, check a reference load, or compare the measured antenna with an Xnec2c model.
+description: Check how well an antenna is matched across a frequency band using NanoVNA-H4 S11 and SWR sweeps. Verify or recall calibration, check a reference load, plot results or compare measurements with an Xnec2c model.
 ---
 
 # NanoVNA antenna analysis

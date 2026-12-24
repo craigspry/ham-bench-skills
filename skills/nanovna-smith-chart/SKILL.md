@@ -1,6 +1,6 @@
 ---
 name: nanovna-smith-chart
-description: Plot or interpret an impedance Smith chart from a calibrated NanoVNA complex S11 sweep, with frequency-coloured traces for antennas, fixtures, and passive circuits.
+description: Assess impedance matching and identify inductive or capacitive reactance across frequency for antennas, fixtures and passive circuits. Plot or interpret a Smith chart from a calibrated NanoVNA complex S11 sweep.
 ---
 
 # NanoVNA Smith chart
