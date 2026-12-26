@@ -93,3 +93,7 @@ Install the operating system's RTL-SDR command-line utilities and use the [SDR a
 The scripts store raw replies and setup notes under `captures/`, which Git ignores. Capture records may contain instrument serial numbers, timestamps, and host details. Review any examples you choose to share. The reusable NEC input is included, while the workbench's generated model exports and comparisons are kept local.
 
 In Codex, ask for an instrument operation in plain language. [AGENTS.md](AGENTS.md) points to the corresponding skill. The scripts also run directly from a terminal.
+
+## License
+
+Released under the [MIT License](LICENSE).
