@@ -1,16 +1,20 @@
 ---
 name: nanovna-antenna
-description: Check how well an antenna is matched across a frequency band using NanoVNA-H4 S11 and SWR sweeps. Verify or recall calibration, check a reference load, plot results or compare measurements with an Xnec2c model.
+description: Check how well an antenna is matched across a frequency band using NanoVNA-H or NanoVNA-H4 S11 and SWR sweeps. Verify or recall calibration, check a reference load, plot results or compare measurements with an Xnec2c model.
 ---
 
 # NanoVNA antenna analysis
+
+Before live work, ask once per instrument unless already known, “Is this NanoVNA screenless (including a broken display), or does it have a working screen?” Skip this for saved data. Either model can have either setup. Record the answer and model in the capture notes.
+
+For a screenless unit, use USB replies for all checks and report settings and results in chat. Guide physical connections by port label. With a working screen, the operator can also check menus and readings. If multiple VNAs are connected, ask which to use and pass its verified by-path link with `--port` for sweeps.
 
 Use [scripts/nanovna_antenna.py](../../scripts/nanovna_antenna.py) from the repository root. For a 3–30 MHz calibration previously saved to slot 1, use `sweep --slot 1 --range 3000000 30000000 --notes "Antenna setup"`. Use `plot S11.csv --output DIR` for S11 and SWR, optionally adding `--xnec-csv MODEL.csv --unun-ratio 9` for the model overlay.
 
 ## Identify and sweep
 
-1. Match sysfs product `NanoVNA-H4` to its CDC tty and use the corresponding `/dev/serial/by-path/` link when available. The TinySA may share USB ID `0483:5740` and serial string `400`. Use the product and current physical port to tell them apart. The sandbox may hide the tty. Use approved host access when needed. See the lab's [AGENTS.md](../../AGENTS.md).
-2. Open exclusively with pySerial at 115200 baud, 8N1 and bounded timeouts. Send CR-terminated commands and read complete responses through `ch>`. An empty command can synchronize the prompt. Verify `version`. The tested NanoVNA-H4 firmware was `1.2.44`.
+1. Match sysfs product `NanoVNA-H` or `NanoVNA-H4` to its CDC tty and use the corresponding `/dev/serial/by-path/` link when available. The TinySA may share USB ID `0483:5740` and serial string `400`. Use the product and current physical port to tell them apart. The sandbox may hide the tty. Use approved host access when needed. See the lab's [AGENTS.md](../../AGENTS.md).
+2. Open exclusively with pySerial at 115200 baud, 8N1 and bounded timeouts. Send CR-terminated commands and read complete responses through `ch>`. An empty command can synchronize the prompt. Verify `version`. Tested versions include H `1.2.46` and H4 `1.2.44`.
 3. Query `sweep` for start and stop in Hz and point count, and `cal` for correction status. On the tested firmware `cal'ed` indicates correction is enabled. If recalling a calibration, use the slot the operator saved, then query `sweep` and `cal` again. Recall changes the working setup. Preserve saved slots unless the user requests changes.
 4. Run `scan <start_hz> <stop_hz> <points> 3` for a fresh S11 sweep. Mask 3 requests frequency plus complex S11 and leaves correction enabled when the active calibration applies. Keep the raw command response and calibration replies. Check row count, endpoints, increasing frequencies and finite real and imaginary values. Record instrument version, timestamp with timezone, commands, antenna/load, feed line and calibration plane as known. Keep the raw capture even if validation fails.
 

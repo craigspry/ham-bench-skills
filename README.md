@@ -16,7 +16,7 @@ source .venv/bin/activate
 python -m pip install pyserial numpy matplotlib
 ```
 
-The workbench procedures were exercised on a ZOYI ZT-703S with OpenOSC 0.23.4 and a NanoVNA-H4 with firmware 1.2.44. The packaged DMM and NanoVNA acquisition scripts were checked by replaying recorded replies. Offline analysis was checked against saved captures. The packaged acquisition scripts still need a live hardware run.
+The workbench procedures were exercised on a ZOYI ZT-703S with OpenOSC 0.23.4 and a NanoVNA-H4 with firmware 1.2.44. The packaged DMM and NanoVNA acquisition scripts were checked by replaying recorded replies. Offline analysis was checked against saved captures. The NanoVNA sweep script also ran live on a NanoVNA-H with firmware 1.2.46.
 
 ## ZOYI multimeter
 
@@ -43,6 +43,8 @@ python scripts/zoyi_scope.py plot "$capture_dir/frame.raw" --output "$capture_di
 For a two-channel capture, use `plot --channel CHAN1 CHAN2` to view both traces and the `compare` command to calculate pulse timing, gain, and phase. See the [scope skill](skills/zoyi-scope/SKILL.md) for reference-channel selection and clipping checks.
 
 ## NanoVNA antenna sweep
+
+The live skills ask whether the analyzer has a working screen. A NanoVNA-H with a broken display was tested over USB with firmware 1.2.46, including calibration, slot recall and a 101-point sweep. The sweep script detects a single NanoVNA-H or NanoVNA-H4. If several are connected, identify the intended USB product and physical port, then supply its `--port /dev/serial/by-path/...` link. Use a calibration slot verified for that instrument and setup.
 
 Apply a calibration for the required range before sweeping. The example recalls slot 1 and checks that the active span is 3–30 MHz. Choose the slot and range that match your calibration, or omit `--slot` to use the active setup. Replace the example capture directory with the path printed by the sweep command.
 

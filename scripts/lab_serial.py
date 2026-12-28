@@ -8,9 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def instrument_port(product, override=None):
     if override:
         return override
+    products = (product,) if isinstance(product, str) else product
     devices = [
         p.parent for p in Path("/sys/bus/usb/devices").glob("*/product")
-        if p.read_text().strip() == product
+        if p.read_text().strip() in products
     ]
     ports = [
         tty.name for usb in devices

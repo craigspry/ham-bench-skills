@@ -20,7 +20,7 @@ def metrics(gamma):
 def sweep(args):
     import serial
 
-    port = instrument_port("NanoVNA-H4", args.port)
+    port = instrument_port(("NanoVNA-H", "NanoVNA-H4"), args.port)
     with serial.Serial(port, 115200, timeout=15, write_timeout=2, exclusive=True) as device:
         capture = Capture("nanovna-s11", port, args.notes)
         print(capture.path, flush=True)

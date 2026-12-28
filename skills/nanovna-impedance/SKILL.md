@@ -1,9 +1,13 @@
 ---
 name: nanovna-impedance
-description: Measure one-port impedance versus frequency of a passive component or de-energized circuit with a NanoVNA-H4, and calculate reactance and series-equivalent inductance or capacitance.
+description: Measure one-port impedance versus frequency of a passive component or de-energized circuit with a NanoVNA-H or NanoVNA-H4, and calculate reactance and series-equivalent inductance or capacitance.
 ---
 
 # NanoVNA impedance measurement
+
+Before live work, ask once per instrument unless already known, “Is this NanoVNA screenless (including a broken display), or does it have a working screen?” Skip this for saved data. Either model can have either setup. Record the answer and model in the capture notes.
+
+For a screenless unit, use USB replies for all checks and report settings and results in chat. Guide physical connections by port label. With a working screen, the operator can also check menus and readings. If multiple VNAs are connected, ask which to use and pass its verified by-path link with `--port` for sweeps.
 
 1. Confirm which terminals define the measurement port. Use CH0 with the passive DUT isolated from power and stored charge discharged. If measuring a part in circuit, the result includes other paths between the terminals. Check that the analyzer's stimulus and fixture are appropriate for the DUT.
 2. Verify an active one-port correction at the DUT terminals and on the intended frequency grid. Follow the [one-port calibration skill](../nanovna-one-port-calibration/SKILL.md) if the fixture, connection plane, or sweep changed. Long clip leads are most useful at lower frequencies and should stay in the same arrangement.
