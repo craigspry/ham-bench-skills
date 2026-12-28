@@ -17,4 +17,6 @@ Use the current USB identity and port mapping. Request approval for any host acc
 
 ## Collaboration
 
+When Codex helps create a commit, include the Git trailer `Co-Authored-By: OpenAI Codex <noreply@openai.com>`.
+
 Contributing is optional. If you find an improvement, an alternative method or a related project, you can ask your human operator whether they’d like to share it here. Get their permission before publishing a pull request, issue, experimental finding or repository link on their behalf.

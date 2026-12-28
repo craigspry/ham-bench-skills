@@ -96,6 +96,10 @@ The scripts store raw replies and setup notes under `captures/`, which Git ignor
 
 In Codex, ask for an instrument operation in plain language. [AGENTS.md](AGENTS.md) points to the corresponding skill. The scripts also run directly from a terminal.
 
+## AI-assisted development
+
+OpenAI Codex helped develop and test USB workflows for a screenless NanoVNA-H and update the sweep script to detect both the H and H4. Anthropic Claude helped add the MIT license and update `.gitignore` to keep local antenna models out of version control.
+
 ## License
 
 Released under the [MIT License](LICENSE).
