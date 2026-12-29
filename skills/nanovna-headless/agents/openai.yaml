@@ -1,0 +1,4 @@
+interface:
+  display_name: "Headless NanoVNA"
+  short_description: "Capture segmented S11 and calibrate on the computer"
+  default_prompt: "Use $nanovna-headless to measure CH0 with segmented sweeps and host calibration."

@@ -42,6 +42,10 @@ python scripts/zoyi_scope.py plot "$capture_dir/frame.raw" --output "$capture_di
 
 For a two-channel capture, use `plot --channel CHAN1 CHAN2` to view both traces and the `compare` command to calculate pulse timing, gain, and phase. See the [scope skill](skills/zoyi-scope/SKILL.md) for reference-channel selection and clipping checks.
 
+## Headless NanoVNA-H
+
+The [headless skill](skills/nanovna-headless/SKILL.md) uses segmented CH0 sweeps and three-term calibration on the computer. The default 3–30 MHz grid has 1,001 points. Use `python3 scripts/nanovna_headless.py capture --help` for grid, fixture, port and offline replay options. Capture each connected standard separately, fit the load, open and short, then apply the calibration to a fresh load check or DUT. Local profiles and results live in `captures/nanovna-headless-*/`. The workflow targets NanoVNA-H firmware 1.2.46 and leaves calibration slots unchanged.
+
 ## NanoVNA antenna sweep
 
 The live skills ask whether the analyzer has a working screen. A NanoVNA-H with a broken display was tested over USB with firmware 1.2.46, including calibration, slot recall and a 101-point sweep. The sweep script detects a single NanoVNA-H or NanoVNA-H4. If several are connected, identify the intended USB product and physical port, then supply its `--port /dev/serial/by-path/...` link. Use a calibration slot verified for that instrument and setup.

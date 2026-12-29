@@ -5,6 +5,8 @@ description: Calibrate a NanoVNA-H or NanoVNA-H4 at the test fixture terminals t
 
 # NanoVNA one-port calibration
 
+For headless NanoVNA-H acquisition, default to [segmented sweeps and host calibration](../nanovna-headless/SKILL.md) unless onboard correction is requested. Use the corrected result for analysis.
+
 Before live work, ask once per instrument unless already known, “Is this NanoVNA screenless (including a broken display), or does it have a working screen?” Skip this for saved data. Either model can have either setup. Record the answer and model in the capture notes.
 
 For a screenless unit, use USB replies for all checks and report settings and results in chat. Guide physical connections by port label. With a working screen, the operator can also check menus and readings. If multiple VNAs are connected, ask which to use and pass its verified by-path link with `--port` for sweeps.
