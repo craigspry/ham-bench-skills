@@ -4,7 +4,7 @@ Use the instrument scripts from the repository root and follow the relevant skil
 
 - [ZOYI multimeter](skills/zoyi-dmm/SKILL.md) for voltage, resistance, and capacitance.
 - [ZOYI scope](skills/zoyi-scope/SKILL.md) for scope readings, capture, FFT, and two-channel comparisons.
-- [Headless NanoVNA-H](skills/nanovna-headless/SKILL.md) for segmented CH0 sweeps, host calibration and offline replay.
+- [Headless NanoVNA-H](skills/nanovna-headless/SKILL.md) for segmented S11 and S21 sweeps, host calibration and offline replay.
 - [NanoVNA antenna analysis](skills/nanovna-antenna/SKILL.md) for calibration checks, S11 and SWR, and Xnec2c comparisons.
 - [NanoVNA one-port calibration](skills/nanovna-one-port-calibration/SKILL.md) for fixture calibration and saved slots.
 - [NanoVNA impedance](skills/nanovna-impedance/SKILL.md) for passive components and circuits.

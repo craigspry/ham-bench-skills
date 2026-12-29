@@ -52,3 +52,57 @@ class HeadlessTests(unittest.TestCase):
             for change in [dict(fixture="SMA"), dict(grid=[1, 5, 3]), dict(unit="B")]:
                 with self.assertRaisesRegex(ValueError, "mismatch"):
                     vna.read(d, setup={**setup, **change})
+
+    def test_forward_workflows(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        import lab_serial
+
+        for mode, mask in (("reflection", 27), ("transmission", 61), ("combined", 63)):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp, patch.object(
+                    lab_serial, "ROOT", Path(tmp)):
+                source = Path(tmp)
+                (source/"setup.txt").write_text("NanoVNA-H test")
+                (source/"version.raw").write_bytes(b"1.2.46\r\n")
+
+                def run(*args):
+                    with patch.object(sys, "argv", ["vna", *map(str, args)]), redirect_stdout(StringIO()) as out:
+                        vna.main()
+                    return Path(out.getvalue().splitlines()[-1])
+
+                def capture(role, gamma=0, forward=0):
+                    m = .03j + .9*gamma/(1-.12j*gamma)
+                    t = .001j + (.6-.2j)*forward/(1-.12j*gamma)
+                    channels = {"reflection": [m], "transmission": [t], "combined": [m, t]}
+                    row = " ".join(f"{z.real} {z.imag}" for z in channels[mode])
+                    for i, (start, stop) in enumerate(((1, 101), (101, 102))):
+                        reply = [f"scan {start} {stop} {stop-start+1} {mask}"]
+                        reply.extend(f"{x} {row}" for x in range(start, stop+1))
+                        (source/f"segment{i}.raw").write_text("\r\n".join(reply + ["ch> "]))
+                    return run("capture", role, "--mode", mode, "--grid", 1, 102, 102,
+                               "--unit", "test", "--fixture", "test", "--notes", "test", "--replay", source)
+
+                standards = []
+                if mode != "transmission":
+                    standards.extend([capture("load"), capture("open", 1), capture("short", -1)])
+                if mode != "reflection":
+                    standards.extend([capture("isolation"), capture("through", forward=1)])
+                    with self.assertRaisesRegex(ValueError, "indistinguishable"):
+                        run("fit", *standards[:-1], capture("through"))
+                with self.assertRaises(ValueError):
+                    run("fit", *standards[:-1])
+                cal = run("fit", *standards)
+                gamma = 0 if mode == "transmission" else .3+.1j
+                dut = capture("dut", gamma, -.2j)
+                result = run("apply", cal, dut)
+                for name, expected in (("s11", gamma), ("s21", -.2j)):
+                    path = result/(name+".csv")
+                    if name not in vna.CHANNELS[mode]:
+                        self.assertFalse(path.exists())
+                        continue
+                    a = np.loadtxt(path, delimiter=",", skiprows=1)
+                    np.testing.assert_allclose(a[:, 1]+1j*a[:, 2], expected)
+                    check = capture("check") if name == "s11" else capture("through-check", forward=1)
+                    errors = np.loadtxt(run("apply", cal, check)/"check.csv", delimiter=",", skiprows=1)
+                    np.testing.assert_allclose(errors[:, -1], 0, atol=1e-12)

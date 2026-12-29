@@ -44,7 +44,7 @@ For a two-channel capture, use `plot --channel CHAN1 CHAN2` to view both traces 
 
 ## Headless NanoVNA-H
 
-The [headless skill](skills/nanovna-headless/SKILL.md) uses segmented CH0 sweeps and three-term calibration on the computer. The default 3–30 MHz grid has 1,001 points. Use `python3 scripts/nanovna_headless.py capture --help` for grid, fixture, port and offline replay options. Capture each connected standard separately, fit the load, open and short, then apply the calibration to a fresh load check or DUT. Local profiles and results live in `captures/nanovna-headless-*/`. The workflow targets NanoVNA-H firmware 1.2.46 and leaves calibration slots unchanged.
+The [headless skill](skills/nanovna-headless/SKILL.md) supports segmented sweeps with host calibration. Choose `--mode reflection` (default, S11), `--mode transmission` (S21) or `--mode combined` (S11 and S21). The default 3–30 MHz grid has 1,001 points. Use `python3 scripts/nanovna_headless.py capture --help` for grid, fixture, port and offline replay options. Capture each connected standard separately, fit load/open/short for reflection, isolation/through for transmission or all five for combined, then verify with fresh checks before measuring the DUT. Combined mode accounts for source mismatch. Both transmission modes assume a matched receiver. Local profiles and results live in `captures/nanovna-headless-*/`. The workflow targets NanoVNA-H firmware 1.2.46 and leaves calibration slots unchanged.
 
 ## NanoVNA antenna sweep
 

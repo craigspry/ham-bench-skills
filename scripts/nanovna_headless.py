@@ -1,4 +1,4 @@
-"""Segmented NanoVNA-H acquisition and offline three-term one-port calibration."""
+"""Segmented NanoVNA-H acquisition and offline forward S11/S21 calibration."""
 import argparse
 import json
 from pathlib import Path
@@ -8,7 +8,18 @@ import numpy as np
 from lab_serial import Capture, instrument_port
 
 VERSION = "1.2.46"
-ROLES = ("load", "open", "short", "check", "dut")
+OSL = ("load", "open", "short")
+IT = ("isolation", "through")
+STANDARDS = {"reflection": OSL, "transmission": IT, "combined": OSL + IT}
+MASK = {"reflection": 27, "transmission": 61, "combined": 63}
+CHANNELS = {"reflection": ("s11",), "transmission": ("s21",), "combined": ("s11", "s21")}
+ROLES = OSL + IT + ("check", "through-check", "dut")
+
+
+def mode_of(setup):
+    mode = setup.get("mode", "reflection")
+    require(mode in MASK and setup["mask"] == MASK[mode], "Invalid mode or scan mask")
+    return mode
 
 
 def require(ok, reason):
@@ -29,27 +40,28 @@ def csv(path, header, *columns):
                    comments="", fmt=["%d"] + ["%.17g"] * (len(columns)-1))
 
 
-def join(f, query, capture):
-    values = np.empty(len(f), dtype=complex)
+def join(f, query, capture, mode="reflection"):
+    channels = CHANNELS[mode]
+    values = np.empty((len(f), len(channels)), dtype=complex)
     joins = []
     for index, offset in enumerate(range(0, len(f)-1, 100)):
         part = f[offset:offset+101]
-        command = f"scan {part[0]} {part[-1]} {len(part)} 27"
+        command = f"scan {part[0]} {part[-1]} {len(part)} {MASK[mode]}"
         raw = query(command, f"segment{index}")
         lines = raw.strip().splitlines()
-        require(lines[0].strip() == command.encode() and lines[-1].strip() == b"ch>",
+        require(lines and lines[0].strip() == command.encode() and lines[-1].strip() == b"ch>",
                 f"Unexpected reply to {command}")
         data = np.loadtxt(lines[1:-1])
-        require(data.shape == (len(part), 3) and np.isfinite(data).all()
+        require(data.shape == (len(part), 1+2*len(channels)) and np.isfinite(data).all()
                 and np.array_equal(part, data[:, 0]), f"Bad grid or data in {command}")
-        z = data[:, 1] + 1j*data[:, 2]
+        z = data[:, 1::2] + 1j*data[:, 2::2]
         if index:
-            joins.append(abs(values[offset]-z[0]))
-            capture.log(f"Join at {part[0]} Hz, absolute complex difference {joins[-1]:.9g}")
+            joins.append(abs(values[offset]-z[0]).max())
+            capture.log(f"Join at {part[0]} Hz, maximum absolute complex difference {joins[-1]:.9g}")
         values[offset:offset+len(part)] = z
     if joins:
         print("Largest duplicate difference", max(joins))
-    return values
+    return values[:, 0] if len(channels) == 1 else values
 
 
 def save(c, meta):
@@ -60,19 +72,31 @@ def save(c, meta):
 def acquire(args):
     f = grid(*args.grid)
     setup = dict(unit=args.unit, fixture=args.fixture, grid=args.grid,
-                 firmware=VERSION, model="NanoVNA-H", mask=27)
+                 firmware=VERSION, model="NanoVNA-H", mask=MASK[args.mode])
+    if args.mode != "reflection":
+        setup["mode"] = args.mode
+    valid = STANDARDS[args.mode] + ("dut",)
+    if "s11" in CHANNELS[args.mode]:
+        valid += ("check",)
+    if "s21" in CHANNELS[args.mode]:
+        valid += ("through-check",)
+    require(args.role in valid, f"{args.mode} roles: {valid}")
     if args.replay:
         source = args.replay.resolve()
         require("NanoVNA-H " in (source/"setup.txt").read_text() and
                 VERSION.encode() in (source/"version.raw").read_bytes().splitlines(),
                 "Check replay source model and version")
+        if (source/"metadata.json").exists():
+            original = json.loads((source/"metadata.json").read_text())
+            require(original["setup"] == setup and original["role"] == args.role,
+                    "Replay setup or role mismatch")
         c = Capture("nanovna-headless-"+args.role, "offline",
-                    f"Replayed CH0 {args.role} {source} {setup} {args.notes}")
+                    f"Replayed NanoVNA-H {args.role} {source} {setup} {args.notes}")
 
         def replay(cmd, name):
             return (source/(name+".raw")).read_bytes()
 
-        values = join(f, replay, c)
+        values = join(f, replay, c, args.mode)
         finish(c, args, setup, f, values)
         return
 
@@ -84,7 +108,7 @@ def acquire(args):
                 for d in device.parents), "Expected NanoVNA-H USB product")
     with serial.Serial(port, 115200, timeout=15, write_timeout=2, exclusive=True) as serial_port:
         c = Capture("nanovna-headless-"+args.role, port,
-                    f"Headless NanoVNA-H CH0 {args.role} {setup} {args.notes}")
+                    f"Headless NanoVNA-H {args.role} {setup} {args.notes}")
         print("Capture started", c.path, flush=True)
 
         def query(cmd, name):
@@ -94,26 +118,34 @@ def acquire(args):
         require(VERSION.encode() in query("version", "version").splitlines(),
                 "Verify bypass support on this firmware before use")
         before = [query(cmd, cmd) for cmd in ("sweep", "cal")]
-        values = join(f, query, c)
+        values = join(f, query, c, args.mode)
         after = [query(cmd, cmd+"-after") for cmd in ("sweep", "cal")]
         require(before == after, "Instrument settings changed during scan, inspect raw replies")
     finish(c, args, setup, f, values)
 
 
 def finish(c, args, setup, f, values):
-    csv(c.path/"uncorrected.csv", "frequency_hz,m_real,m_imag", f, values.real, values.imag)
+    names = ("m",) if args.mode == "reflection" else CHANNELS[args.mode]
+    complex_csv(c.path/"uncorrected.csv", f, names, values.reshape(len(f), -1).T)
     save(c, dict(setup=setup, role=args.role, notes=args.notes))
+
+
+def complex_csv(path, f, names, values):
+    header = "frequency_hz" + "".join(f",{n}_real,{n}_imag" for n in names)
+    csv(path, header, f, *(v for z in values for v in (z.real, z.imag)))
 
 
 def read(path, role=None, setup=None):
     meta = json.loads((path/"metadata.json").read_text())
     require(role is None or meta["role"] == role, f"Expected {role} at {path}")
-    require(setup is None or setup == meta["setup"], "Unit, fixture, grid or firmware mismatch")
-    cal = meta["role"] == "osl"
+    require(setup is None or setup == meta["setup"], "Unit, fixture, grid, mode or firmware mismatch")
+    mode = mode_of(meta["setup"])
+    cal = meta["role"] in ("osl", "forward")
+    count = len(STANDARDS[mode] if cal else CHANNELS[mode])
     file = "coefficients.csv" if cal else "uncorrected.csv"
     a = np.loadtxt(path/file, delimiter=",", skiprows=1)
     f = grid(*meta["setup"]["grid"])
-    require(a.shape == (len(f), 7 if cal else 3) and np.array_equal(a[:, 0], f)
+    require(a.shape == (len(f), 1+2*count) and np.array_equal(a[:, 0], f)
             and np.isfinite(a).all(), f"Invalid {file}")
     return meta, f, (a[:, 1::2]+1j*a[:, 2::2]).T
 
@@ -127,15 +159,27 @@ def fit(load, opened, short):
 
 
 def calibrate(args):
-    sources = [args.load, args.open, args.short]
-    meta, f, (load,) = read(args.load, "load")
+    sources = args.standards
+    meta, f, _ = read(sources[0])
     setup = meta["setup"]
-    opened, short = [read(p, role, setup)[2][0] for p, role in zip(sources[1:], ROLES[1:3])]
-    terms = fit(load, opened, short)
-    c = Capture("nanovna-headless-osl", "offline", f"Ideal CH0 OSL, 50 ohms, {setup}, {sources}")
-    csv(c.path/"coefficients.csv", "frequency_hz,D_real,D_imag,M_real,M_imag,T_real,T_imag",
-        f, *(v for z in terms for v in (z.real, z.imag)))
-    save(c, dict(setup=setup, role="osl", sources=[p.name for p in sources]))
+    mode = mode_of(setup)
+    roles = STANDARDS[mode]
+    require(len(sources) == len(roles), f"Expected standards in order: {roles}")
+    data = {role: read(path, role, setup)[2] for role, path in zip(roles, sources)}
+    names, terms = (), ()
+    if "s11" in CHANNELS[mode]:
+        names = ("D", "M", "T")
+        terms = fit(*(data[r][0] for r in OSL))
+    if "s21" in CHANNELS[mode]:
+        leakage = data["isolation"][-1]
+        gain = data["through"][-1] - leakage
+        require(np.all(abs(gain) > 1e-6), "Through indistinguishable from isolation")
+        names += ("isolation", "gain")
+        terms += (leakage, gain)
+    role = "osl" if mode == "reflection" else "forward"
+    c = Capture("nanovna-headless-"+role, "offline", f"Ideal standards, 50 ohms, {setup}, {sources}")
+    complex_csv(c.path/"coefficients.csv", f, names, terms)
+    save(c, dict(setup=setup, role=role, sources=[p.name for p in sources]))
 
 
 def correct(measured, directivity, match, tracking):
@@ -146,14 +190,35 @@ def correct(measured, directivity, match, tracking):
 
 
 def apply(args):
-    cal, f, terms = read(args.calibration, "osl")
-    meta, _, (measured,) = read(args.measurement, setup=cal["setup"])
-    require(meta["role"] in ("dut", "check"), "Use a fresh DUT or check capture")
-    gamma = correct(measured, *terms)
+    cal, f, terms = read(args.calibration)
+    mode = mode_of(cal["setup"])
+    require(cal["role"] == ("osl" if mode == "reflection" else "forward"), "Expected calibration")
+    meta, _, measured = read(args.measurement, setup=cal["setup"])
+    role = meta["role"]
+    require(role in ("dut", "check", "through-check"), "Use a fresh DUT or check capture")
+    results = {}
+    if "s11" in CHANNELS[mode]:
+        gamma = correct(measured[0], *terms[:3])
+        results["s11"] = gamma
+    if "s21" in CHANNELS[mode]:
+        leakage, gain = terms[-2:]
+        require(np.all(abs(gain) > 1e-6), "Invalid transmission gain")
+        transmission = (measured[-1]-leakage)/gain
+        if mode == "combined":
+            transmission *= 1-terms[1]*gamma
+        results["s21"] = transmission
     c = Capture("nanovna-headless-result", "offline",
-                f"CH0 {args.measurement} corrected with {args.calibration}")
-    csv(c.path/"s11.csv", "frequency_hz,s11_real,s11_imag", f, gamma.real, gamma.imag)
-    if meta["role"] == "check":
+                f"{mode} {args.measurement} corrected with {args.calibration}")
+    for name, values in results.items():
+        complex_csv(c.path/(name+".csv"), f, (name,), (values,))
+    if role == "through-check":
+        error = abs(results["s21"]-1)
+        csv(c.path/"check.csv", "frequency_hz,complex_error_magnitude", f, error)
+        summary = (f"Absolute complex error vs unity, median {np.median(error):.6g}, "
+                   f"max {max(error):.6g} at {f[error.argmax()]} Hz")
+        print(summary)
+        c.log(summary)
+    if role == "check":
         require(np.all(abs(1-gamma) > 1e-12), "Open circuit during load check")
         z = 50*(1+gamma)/(1-gamma)
         error = abs(z-50)
@@ -169,6 +234,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(required=True)
     acq = actions.add_parser("capture")
+    acq.add_argument("--mode", choices=STANDARDS, default="reflection")
     acq.add_argument("role", choices=ROLES)
     acq.add_argument("--grid", nargs=3, type=int, default=[3000000, 30000000, 1001],
                      metavar=("START_HZ", "STOP_HZ", "POINTS"))
@@ -177,12 +243,14 @@ def main():
     acq.add_argument("--port")
     acq.add_argument("--replay", type=Path, help="Read archived segment replies instead of opening USB")
     acq.set_defaults(run=acquire)
-    for name, fn, keys in [("fit", calibrate, ("load", "open", "short")),
-                           ("apply", apply, ("calibration", "measurement"))]:
-        action = actions.add_parser(name)
-        for key in keys:
-            action.add_argument(key, type=Path)
-        action.set_defaults(run=fn)
+    profile = actions.add_parser("fit")
+    profile.add_argument("standards", nargs="+", type=Path,
+                          help="load open short (reflection), isolation through (transmission), or both in order")
+    profile.set_defaults(run=calibrate)
+    result = actions.add_parser("apply")
+    result.add_argument("calibration", type=Path)
+    result.add_argument("measurement", type=Path)
+    result.set_defaults(run=apply)
     args = parser.parse_args()
     args.run(args)
 
