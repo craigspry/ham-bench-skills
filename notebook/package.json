@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stage": "node stage.js",
+    "test": "node --test stage.test.js"
+  },
+  "dependencies": {
+    "docsify": "4.13.1",
+    "dompurify": "3.5.2",
+    "marked": "18.4.5",
+    "papaparse": "5.7.2",
+    "plotly.js-basic-dist-min": "4.4.0"
+  }
+}

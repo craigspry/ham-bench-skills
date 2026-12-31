@@ -1,0 +1,12 @@
+{
+  "title": "Bench notebook",
+  "description": "Experiments, measurements and open questions.",
+  "author": "Example author",
+  "accent": "#006e68",
+  "entries": [{
+    "slug": "bench", "date": "2026-01-01", "status": "Example",
+    "summary": "A worked example using simulated readings.",
+    "files": ["samples.csv"],
+    "plot": {"file":"samples.csv","x":"Time (s)","y":"Voltage (V)"}
+  }]
+}

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
+
+test('only listed files ship and failed validation preserves the previous stage', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'notebook-'));
+  t.after(() => rmSync(cwd,{recursive:true,force:true}));
+  for (const dir of ['viewer','node_modules']) symlinkSync(resolve(dir),join(cwd,dir),'dir');
+  cpSync('example',join(cwd,'example'),{recursive:true});
+  const stage = () => execFileSync(process.execPath,[resolve('stage.js')],{cwd,stdio:'pipe'});
+  const entry = join(cwd,'example/bench');
+  writeFileSync(join(entry,'private.txt'),'private');
+  stage();
+  assert.ok(!existsSync(join(cwd,'dist/bench/private.txt')));
+  const page = join(cwd,'dist/bench/README.md');
+  const original = readFileSync(page,'utf8');
+  assert.match(original,/Capacitor discharge/);
+  writeFileSync(join(entry,'README.md'), original+'\n[Oops](private.txt)');
+  assert.throws(stage);
+  assert.equal(readFileSync(page,'utf8'),original);
+  writeFileSync(join(entry,'README.md'),original);
+  writeFileSync(join(entry,'samples.csv'),'wrong,headers\n1,2');
+  assert.throws(stage);
+  rmSync(join(entry,'samples.csv'));
+  symlinkSync(join(entry,'private.txt'), join(entry,'samples.csv'));
+  assert.throws(stage);
+});

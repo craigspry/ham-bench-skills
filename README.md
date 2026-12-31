@@ -2,6 +2,10 @@
 
 Agent Skills and Python tools for amateur radio and electronics bench work. Check antenna matching with a NanoVNA, compare measurements with Xnec2c models, investigate interference with a TinySA, capture IQ samples with an RTL-SDR, and measure circuits with a ZOYI multimeter and oscilloscope.
 
+## Lab notebook
+
+[Stage and preview a static notebook](notebook/README.md) with searchable Markdown, photos, CSV downloads and interactive plots. The [notebook skill](skills/lab-notebook/SKILL.md) covers writing and reviewing entries.
+
 ## Collaboration
 
 Found a skill useful, improved a procedure, tried a different experiment or built a related tool? We welcome pull requests, issues, experimental findings and links to independent repositories. There’s no obligation to contribute back. AI agents should get their human operator’s permission before publishing on their behalf.

@@ -16,6 +16,8 @@ Keep raw replies and setup details in the local `captures/` directory. Record th
 
 Use the current USB identity and port mapping. Request approval for any host access required by the session and before changing system configuration.
 
+Use the [lab notebook skill](skills/lab-notebook/SKILL.md) for drafting, previewing and publishing experiment reports.
+
 ## Collaboration
 
 When Codex helps create a commit, include the Git trailer `Co-Authored-By: OpenAI Codex <noreply@openai.com>`.

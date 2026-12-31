@@ -1,0 +1,17 @@
+body { font: 17px/1.65 system-ui,sans-serif; color:#213944; }
+.sidebar { background:#f2f6f5; border-right:1px solid #dae4df; padding:28px 22px; }
+.sidebar .app-name { font:bold 24px/1.2 Georgia,serif; text-align:left; margin:28px 0; }
+.sidebar ul li a { white-space:normal; line-height:1.45; margin:14px 0; }
+.sidebar-toggle { background:#f2f6f5; }
+.markdown-section { max-width:860px; padding:64px 20px 100px; }
+.markdown-section h1 { font: bold clamp(2.2rem,5vw,3.6rem)/1.08 Georgia,serif; letter-spacing:-.035em; margin:18px 0 28px; }
+.markdown-section h2 { font:bold 1.65rem Georgia,serif; border-top:1px solid #c9d8d3; padding-top:26px; }
+.markdown-section img { display:block; max-height:560px; margin:22px auto; border-radius:5px; }
+.markdown-section table { font-size:.9em; font-variant-numeric:tabular-nums; }
+.markdown-section th { background:#e4efed; }
+.meta,.index p strong { font:600 .8rem/1.6 monospace; color:#596e75; text-transform:uppercase; letter-spacing:.06em; }
+.index p:has(> strong) { margin:34px 0 0; }
+.index p:has(> a) { margin:6px 0; font:bold 1.6rem/1.2 Georgia,serif; }
+.index p a { text-decoration:none; }
+.index p a:hover { text-decoration:underline; }
+@media(max-width:768px) { .markdown-section { max-width:100%; padding:34px 18px 70px; } }

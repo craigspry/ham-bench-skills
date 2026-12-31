@@ -10,3 +10,7 @@
 __pycache__/
 *.py[cod]
 /.venv/
+
+/notebook.local/
+/notebook/node_modules/
+/notebook/dist/
